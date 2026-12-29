@@ -87,3 +87,6 @@ swift run x56ctl light stick 0000FF
 ```
 
 Pictures of all pages without touching the screen: `scripts/build-app.sh debug`, then `open -g build/debug/X56.app --args -snapshots /tmp/pages`. The argument `-profilesFolder <path>` keeps such a run away from your own profiles.
+
+## Licence
+MIT, see [LICENSE](LICENSE).
