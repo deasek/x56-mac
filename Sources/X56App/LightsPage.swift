@@ -1,0 +1,57 @@
+import AppKit
+import SwiftUI
+import X56Core
+
+struct LightsPage: View {
+    @Environment(AppModel.self) private var model
+    private static let presets = ["#FF8000", "#FFFFFF", "#0000FF", "#00FF00", "#8000FF", "#FF0000", "#000000"].compactMap(LightColour.init(hex:))
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .top, spacing: 16) { ForEach(Device.allCases) { card($0) } }
+            Text("A colour belongs to the profile and is shown when the profile comes into use. It is not saved in the device: after unplugging, the device starts with its own colour. A game that sets the lights itself may change them again.")
+                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Spacer()
+        }
+        .padding(20)
+    }
+
+    private func card(_ device: Device) -> some View {
+        let colour = model.edited?.lights[device]
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text(device.title).font(.title3.weight(.semibold))
+                Spacer()
+                Toggle("Set by this profile", isOn: SwiftUI.Binding(get: { colour != nil }, set: { model.setLight($0 ? Self.presets[0] : nil, on: device, in: model.editedName) })).toggleStyle(.switch)
+            }
+            Group {
+                RoundedRectangle(cornerRadius: 8).fill(Color(colour ?? LightColour(red: 0, green: 0, blue: 0))).frame(height: 70)
+                HStack {
+                    ForEach(Self.presets, id: \.self) { preset in
+                        Button { model.setLight(preset, on: device, in: model.editedName) } label: {
+                            Circle().fill(Color(preset)).stroke(.separator).frame(width: 24, height: 24)
+                        }
+                        .buttonStyle(.plain).accessibilityLabel(preset == Self.presets.last ? "Off" : preset.hex).help(preset == Self.presets.last ? "Off" : preset.hex)
+                    }
+                    Spacer()
+                    ColorPicker("Colour", selection: SwiftUI.Binding(get: { Color(colour ?? Self.presets[0]) }, set: { model.setLight(LightColour($0), on: device, in: model.editedName) }), supportsOpacity: false).labelsHidden()
+                }
+                Text(colour?.hex ?? "").font(.callout.monospaced()).foregroundStyle(.secondary)
+            }
+            .disabled(colour == nil).opacity(colour == nil ? 0.3 : 1)
+        }
+        .padding(16)
+        .background(.quinary, in: .rect(cornerRadius: 12))
+    }
+}
+
+extension Color {
+    init(_ c: LightColour) { self.init(.sRGB, red: Double(c.red) / 255, green: Double(c.green) / 255, blue: Double(c.blue) / 255) }
+}
+extension LightColour {
+    init(_ colour: Color) {
+        let c = NSColor(colour).usingColorSpace(.sRGB) ?? .black
+        let byte = { (v: CGFloat) in UInt8((Double(v).clamped(0, 1) * 255).rounded()) }
+        self.init(red: byte(c.redComponent), green: byte(c.greenComponent), blue: byte(c.blueComponent))
+    }
+}
