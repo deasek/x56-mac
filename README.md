@@ -14,7 +14,7 @@ Not made or supported by Logitech.
 | ![Lights](docs/lights.png) | ![Panel with the names of all controls](docs/panel.png) |
 
 ## Install
-1. Download `X56-0.1.dmg` from the [latest release](https://github.com/deasek/x56-mac/releases/latest), open it and drag X56 to Applications.
+1. Download `X56-0.2.dmg` from the [latest release](https://github.com/deasek/x56-mac/releases/latest), open it and drag X56 to Applications.
 2. Start X56. It lives in the menu bar; *Open X56* there shows the window.
 3. Allow it to press keys: System Settings → Privacy & Security → Accessibility → X56.
 
