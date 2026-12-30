@@ -8,6 +8,13 @@ Not made or supported by Logitech.
 
 ![Live view](docs/live.png)
 
+## Install
+1. Download `X56-0.1.dmg` from the [latest release](https://github.com/deasek/x56-mac/releases/latest), open it and drag X56 to Applications.
+2. Start X56. It lives in the menu bar; *Open X56* there shows the window.
+3. Allow it to press keys: System Settings → Privacy & Security → Accessibility → X56.
+
+Needs macOS 14 or newer. Made for Apple and Intel processors; so far it was only tried on macOS 27 with an Apple processor.
+
 ## Build and run
 Needs macOS 14 or newer and Xcode (Swift 6.2 or newer). No other packages.
 
