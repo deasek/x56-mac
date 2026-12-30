@@ -88,6 +88,8 @@ swift run x56ctl watch 20          # print what moves for 20 seconds
 swift run x56ctl light stick 0000FF
 ```
 
+A disk image for other people: `scripts/make-dmg.sh`. It needs a "Developer ID Application" certificate and a sign-in for Apple's notary service; what to store is written at the top of the script.
+
 The icon is drawn by `scripts/make-icon.sh`; the outline of the stick, also used in the menu bar, is in `Sources/X56App/StickShape.swift`.
 
 Pictures of all pages without touching the screen: `scripts/build-app.sh debug`, then `open -g build/debug/X56.app --args -snapshots /tmp/pages`. The argument `-profilesFolder <path>` keeps such a run away from your own profiles.
