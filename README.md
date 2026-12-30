@@ -6,7 +6,12 @@ Logitech has no software for the X-56 (stick and throttle) on macOS. This small 
 
 Not made or supported by Logitech.
 
-![Live view](docs/live.png)
+![Live view: a model of the stick and the throttle that moves with the real ones](docs/live.png)
+
+| | |
+|---|---|
+| ![Mapping](docs/mapping.png) | ![Axes](docs/axes.png) |
+| ![Lights](docs/lights.png) | ![Panel with the names of all controls](docs/panel.png) |
 
 ## Install
 1. Download `X56-0.1.dmg` from the [latest release](https://github.com/deasek/x56-mac/releases/latest), open it and drag X56 to Applications.
@@ -29,10 +34,10 @@ The script signs the program with your own "Apple Development" certificate if it
 Seeing the controls and setting the lights needs no permission. **Sending keys does**: macOS lets a program press keys only if it is ticked under System Settings → Privacy & Security → Accessibility. X56 shows a notice with a button until that is done; it notices the change by itself within two seconds.
 
 ## Using it
-- **Live** shows both devices. Move something, and the line at the bottom says what it is called and where it sits.
+- **Live** shows both devices as a model that moves with the real ones: the stick leans, the levers and dials turn, and whatever is pressed lights up with its name. Drag to turn the model, scroll to come closer. *Panel* shows the same as a flat drawing with the names of all controls. The line at the bottom says what was moved last and where it sits.
 - **Mapping** → *Add a Mapping…*: choose what should happen, then move the control that should do it. A press can *hold* the key, *tap* it once, or switch it *on/off*. An axis presses when it passes a threshold.
 - **Axes**: dead zone, the point that counts as full, curve and inversion, with the live position on the curve.
-- **Lights**: a colour per device and profile.
+- **Lights**: a colour per device and profile, shown on the model.
 - **Profiles**: a profile comes into use when you choose it (menu bar or *Use Now*) or when one of its applications comes to the front. One chosen by hand stays until another application comes to the front.
 
 Try it: open TextEdit. The included profile *Text editor* comes into use by itself; the view hat moves the cursor, the trigger is a space, button A types `a`, the pinky lever is shift, and the thumb stick moves the pointer.
@@ -97,9 +102,11 @@ swift run x56ctl light stick 0000FF
 
 A disk image for other people: `scripts/make-dmg.sh`. It needs a "Developer ID Application" certificate and a sign-in for Apple's notary service; what to store is written at the top of the script.
 
+The model is made of simple shapes in `Sources/X56App/DeviceModel.swift`, after the drawings in Logitech's manual; there are no model files.
+
 The icon is drawn by `scripts/make-icon.sh`; the outline of the stick, also used in the menu bar, is in `Sources/X56App/StickShape.swift`.
 
-Pictures of all pages without touching the screen: `scripts/build-app.sh debug`, then `open -g build/debug/X56.app --args -snapshots /tmp/pages`. The argument `-profilesFolder <path>` keeps such a run away from your own profiles.
+Pictures of all pages without touching the screen: `scripts/build-app.sh debug`, then `open -g build/debug/X56.app --args -snapshots /tmp/pages -look dark` (or `light`). They show a made-up flight; the device is not touched. The argument `-profilesFolder <path>` keeps such a run away from your own profiles.
 
 ## Licence
 MIT, see [LICENSE](LICENSE).

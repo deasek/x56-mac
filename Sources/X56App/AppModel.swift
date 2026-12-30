@@ -52,6 +52,10 @@ import os
     }
 
     func start() {
+        #if DEBUG
+        // A run for pictures leaves the device and the keys alone.
+        if UserDefaults.standard.string(forKey: "snapshots") != nil { activeName = "Flight"; return }
+        #endif
         sticks.onChange = { [unowned self] in stickMoved() }
         sticks.onLightsReady = { [unowned self] device in if let colour = active.lights[device] { sticks.setLight(colour, on: device) } }
         sticks.start()
@@ -75,7 +79,17 @@ import os
     // MARK: input
 
     /// Read by the live view at its own pace; not observed, because it changes hundreds of times a second.
-    var controls: ControlState { sticks.state }
+    var controls: ControlState {
+        #if DEBUG
+        if let demo { return demo }
+        #endif
+        return sticks.state
+    }
+    #if DEBUG
+    /// For pictures: what the window shows instead of the real device. Nothing is sent from it.
+    @ObservationIgnored private(set) var demo: ControlState?
+    func showDemo(_ state: ControlState, moved: ControlID) { (demo, lastMoved, connected, isTrusted) = (state, moved, Set(Device.allCases), true) }
+    #endif
 
     private func stickMoved() {
         if connected != sticks.connected { connected = sticks.connected; refresh() }
@@ -114,7 +128,12 @@ import os
 
     // MARK: which profile
 
-    var active: Profile { switcher.current(in: profiles) ?? .empty }
+    var active: Profile {
+        #if DEBUG
+        if demo != nil, let shown = profiles.first(where: { $0.name == activeName }) { return shown }
+        #endif
+        return switcher.current(in: profiles) ?? .empty
+    }
     var edited: Profile? { profiles.first { $0.name == editedName } }
 
     func choose(_ name: String) {

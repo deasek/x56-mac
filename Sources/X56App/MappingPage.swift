@@ -30,11 +30,11 @@ struct MappingPage: View {
                 List {
                     ForEach(Device.allCases) { device in
                         let own = bindings.filter { Control.byID[$0.control]?.device == device }
-                        if !own.isEmpty { Section(device.title) { ForEach(own) { row($0) } } }
+                        if !own.isEmpty { Section(header: Text(device.title).font(.headline).foregroundStyle(.primary)) { ForEach(own) { row($0) } } }
                     }
                 }
                 Divider()
-                HStack { Text("\(bindings.count) mapped").foregroundStyle(.secondary); Spacer(); Button("Add a Mapping…") { draft = Draft() }.buttonStyle(.borderedProminent) }.padding(12)
+                HStack { Text("\(bindings.count) mapped").foregroundStyle(.secondary); Spacer(); Button("Add a Mapping…", systemImage: "plus") { draft = Draft() }.buttonStyle(.borderedProminent).controlSize(.large) }.padding(.horizontal, 16).padding(.vertical, 12)
             }
         }
         #if DEBUG
@@ -46,18 +46,28 @@ struct MappingPage: View {
     private func row(_ mapping: Mapping) -> some View {
         let control = Control.byID[mapping.control]
         return HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text((control?.name ?? mapping.control.rawValue) + (mapping.end.map { " → " + ($0 == .plus ? control?.plus ?? "" : control?.minus ?? "") } ?? ""))
+            ControlTile(control: control)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(control?.name ?? mapping.control.rawValue).fontWeight(.medium)
+                    if let end = mapping.end { Text("to \(end == .plus ? control?.plus ?? "" : control?.minus ?? "")").foregroundStyle(.secondary) }
+                }
                 Text(control?.place ?? "").font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            Text(mapping.action.label).fontWeight(.medium)
-            Text(mapping.action.isPress ? mapping.press.label : "").font(.callout).foregroundStyle(.secondary).frame(width: 70, alignment: .leading)
-            Button("Edit") { draft = Draft(replaces: mapping.id, control: mapping.control, end: mapping.end, action: mapping.action, press: mapping.press, threshold: mapping.threshold) }
-            Button("Remove", systemImage: "trash") { model.update(model.editedName) { $0.bindings.removeAll { $0.id == mapping.id } } }.labelStyle(.iconOnly).buttonStyle(.borderless)
+            if mapping.action.isPress, mapping.press != .hold { Text(mapping.press.label).font(.caption.weight(.medium)).foregroundStyle(.secondary).padding(.horizontal, 7).padding(.vertical, 2).background(.quaternary, in: .capsule) }
+            ActionBadge(action: mapping.action)
+            HStack(spacing: 2) {
+                Button("Edit", systemImage: "pencil") { edit(mapping) }.help("Change this mapping")
+                Button("Remove", systemImage: "trash") { model.update(model.editedName) { $0.bindings.removeAll { $0.id == mapping.id } } }.help("Remove this mapping")
+            }
+            .labelStyle(.iconOnly).buttonStyle(.borderless).padding(.leading, 6)
         }
-        .padding(.vertical, 3)
+        .padding(.vertical, 5)
+        .contentShape(.rect)
+        .onTapGesture(count: 2) { edit(mapping) }
     }
+    private func edit(_ m: Mapping) { draft = Draft(replaces: m.id, control: m.control, end: m.end, action: m.action, press: m.press, threshold: m.threshold) }
 }
 
 extension Action {
@@ -76,7 +86,10 @@ extension PressStyle {
 
 /// Guided: first what should happen, then the hand shows with what, then the fine points.
 private struct MappingSheet: View {
-    enum Kind: String, CaseIterable { case key = "Key", button = "Mouse button", move = "Pointer", scroll = "Scroll" }
+    enum Kind: String, CaseIterable {
+        case key = "Key", button = "Mouse button", move = "Pointer", scroll = "Scroll"
+        var icon: String { switch self { case .key: "keyboard"; case .button: "computermouse"; case .move: "cursorarrow.motionlines"; case .scroll: "arrow.up.and.down.circle" } }
+    }
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State var draft: MappingPage.Draft
@@ -90,8 +103,8 @@ private struct MappingSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             step(1, "What should happen?") {
-                Picker("Kind", selection: $kind) { ForEach(Kind.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented).labelsHidden()
-                actionEditor
+                HStack(spacing: 8) { ForEach(Kind.allCases, id: \.self) { tile($0) } }
+                actionEditor.frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
             }
             step(2, "Which control should do it?") { controlEditor }
                 .opacity(draft.action == nil ? 0.4 : 1).disabled(draft.action == nil)
@@ -99,12 +112,13 @@ private struct MappingSheet: View {
             Spacer(minLength: 0)
             HStack {
                 Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }
+                Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(recorder.isRecording ? nil : .cancelAction)
                 Button("Save") { save() }.buttonStyle(.borderedProminent).disabled(draft.action == nil || draft.control == nil)
             }
+            .controlSize(.large)
         }
         .padding(24)
-        .frame(width: 520, height: 520)
+        .frame(width: 560, height: 560)
         .onAppear {
             switch draft.action { case .mouseButton: kind = .button; case .mouseMove: kind = .move; case .scroll: kind = .scroll; case .key, nil: kind = .key }
             if draft.action == nil { recorder.start { set(.key($0)) } }
@@ -125,7 +139,24 @@ private struct MappingSheet: View {
     }
 
     private func step(_ n: Int, _ title: String, @ViewBuilder _ content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 10) { Text("\(n). \(title)").font(.headline); content() }
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Text("\(n)").font(.system(size: 12, weight: .bold, design: .rounded)).foregroundStyle(.white).frame(width: 22, height: 22).background(.tint, in: .circle)
+                Text(title).font(.headline)
+            }
+            content().padding(.leading, 30)
+        }
+    }
+    private func tile(_ k: Kind) -> some View {
+        Button { kind = k } label: {
+            VStack(spacing: 6) { Image(systemName: k.icon).font(.system(size: 18)); Text(k.rawValue).font(.callout) }
+                .frame(maxWidth: .infinity, minHeight: 62)
+                .foregroundStyle(kind == k ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+                .background(kind == k ? AnyShapeStyle(.tint.opacity(0.14)) : AnyShapeStyle(.quinary), in: .rect(cornerRadius: 10))
+                .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(kind == k ? AnyShapeStyle(.tint) : AnyShapeStyle(.separator), lineWidth: kind == k ? 1.5 : 1) }
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain).accessibilityAddTraits(kind == k ? .isSelected : [])
     }
 
     private func set(_ action: Action) {
@@ -148,12 +179,18 @@ private struct MappingSheet: View {
     @ViewBuilder private var actionEditor: some View {
         switch kind {
         case .key:
-            HStack {
+            HStack(spacing: 14) {
                 Button { recorder.isRecording ? recorder.stop() : recorder.start { set(.key($0)) } } label: {
-                    Group { if recorder.isRecording { Text("Press a key or a combination…") } else if case .key(let combo) = draft.action { Text(combo.label) } else { Text("Record a key") } }
-                        .frame(width: 220)
+                    Group {
+                        if recorder.isRecording { Text("Press a key or a combination…").foregroundStyle(.secondary) }
+                        else if case .key(let combo) = draft.action { KeyCaps(combo: combo, large: true) } else { Text("Record a key") }
+                    }
+                    .frame(width: 236, height: 62)
+                    .background(.quinary, in: .rect(cornerRadius: 10))
+                    .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(recorder.isRecording ? AnyShapeStyle(.tint) : AnyShapeStyle(.separator), lineWidth: recorder.isRecording ? 2 : 1) }
+                    .contentShape(.rect)
                 }
-                .controlSize(.large)
+                .buttonStyle(.plain).help("Click, then press the key")
                 KeyText(action: draft.action) { recorder.stop(); set(.key($0)) }
             }
         case .button:
@@ -172,6 +209,7 @@ private struct MappingSheet: View {
                 ProgressView().controlSize(.small)
                 Text("Move or press it now…")
             } else if let control {
+                ControlTile(control: control)
                 VStack(alignment: .leading, spacing: 1) { Text(control.fullName).fontWeight(.medium); Text(control.place).font(.caption).foregroundStyle(.secondary) }
             }
             Spacer()

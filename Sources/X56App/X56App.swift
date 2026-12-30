@@ -9,7 +9,7 @@ import X56Core
         Window("X56", id: "main") {
             MainWindow().environment(delegate.model)
         }
-        .defaultSize(width: 1040, height: 720)
+        .defaultSize(width: 1160, height: 760)
         .commands {
             CommandGroup(replacing: .newItem) {}
             CommandGroup(replacing: .appInfo) { Button("About X56") { About.show() } }
@@ -78,7 +78,7 @@ struct MainWindow: View {
     enum Page: String, CaseIterable, Identifiable {
         case live, mapping, axes, lights, profiles
         var id: String { rawValue }
-        var icon: String { switch self { case .live: "dot.radiowaves.left.and.right"; case .mapping: "keyboard"; case .axes: "point.topleft.down.to.point.bottomright.curvepath"; case .lights: "lightbulb"; case .profiles: "square.stack" } }
+        var icon: String { switch self { case .live: "gamecontroller"; case .mapping: "keyboard"; case .axes: "point.topleft.down.to.point.bottomright.curvepath"; case .lights: "lightbulb"; case .profiles: "square.stack" } }
     }
     @Environment(AppModel.self) private var model
     @AppStorage("page") private var page = Page.live
@@ -87,10 +87,10 @@ struct MainWindow: View {
         @Bindable var model = model
         NavigationSplitView {
             List(Page.allCases, selection: Binding(get: { page }, set: { page = $0 ?? page })) { page in
-                Label(page.rawValue.capitalized, systemImage: page.icon).tag(page)
+                Label { Text(page.rawValue.capitalized) } icon: { Image(systemName: page.icon).foregroundStyle(Color.accentColor) }.tag(page)
             }
-            .navigationSplitViewColumnWidth(min: 190, ideal: 200, max: 240)
-            .safeAreaInset(edge: .bottom) { StatusView().padding(12) }
+            .navigationSplitViewColumnWidth(min: 200, ideal: 210, max: 250)
+            .safeAreaInset(edge: .bottom) { StatusView().padding(10) }
         } detail: {
             VStack(spacing: 0) {
                 Notices()
@@ -124,17 +124,33 @@ private struct StatusView: View {
     @Environment(AppModel.self) private var model
     var body: some View {
         @Bindable var model = model
-        VStack(alignment: .leading, spacing: 6) {
-            ForEach(Device.allCases) { device in
-                let here = model.connected.contains(device)
-                Label { Text(here ? device.title : "\(device.title) not connected") } icon: { Image(systemName: "circle.fill").font(.system(size: 7)).foregroundStyle(here ? .green : .secondary) }
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) { ForEach(Device.allCases) { plug($0) } }
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Profile in use").font(.caption).foregroundStyle(.secondary)
+                Text(model.activeName).font(.headline).lineLimit(1)
             }
-            Text("In use: \(model.activeName)").lineLimit(1)
-            Toggle("Send keys", isOn: $model.isOn).toggleStyle(.switch).controlSize(.mini)
-            if model.isOn, model.isTrusted, model.ownWindowInFront { Text("Paused while this window is in front").foregroundStyle(.secondary) }
+            Divider()
+            Toggle(isOn: $model.isOn) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Send keys")
+                    if model.isOn, model.isTrusted, model.ownWindowInFront { Text("Paused in this window").font(.caption).foregroundStyle(.secondary) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .toggleStyle(.switch).controlSize(.mini)
         }
-        .font(.callout)
+        .card(padding: 12)
+    }
+    private func plug(_ device: Device) -> some View {
+        let here = model.connected.contains(device)
+        return HStack(spacing: 5) {
+            Circle().fill(here ? Color.green : .secondary.opacity(0.5)).frame(width: 7, height: 7)
+            Text(device.title).font(.callout).foregroundStyle(here ? .primary : .secondary).fixedSize()
+        }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .help(here ? "\(device.title) is connected" : "\(device.title) is not connected")
+        .accessibilityElement().accessibilityLabel(here ? "\(device.title) is connected" : "\(device.title) is not connected")
     }
 }
 
