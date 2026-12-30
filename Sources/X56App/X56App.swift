@@ -10,7 +10,10 @@ import X56Core
             MainWindow().environment(delegate.model)
         }
         .defaultSize(width: 1040, height: 720)
-        .commands { CommandGroup(replacing: .newItem) {} }
+        .commands {
+            CommandGroup(replacing: .newItem) {}
+            CommandGroup(replacing: .appInfo) { Button("About X56") { About.show() } }
+        }
 
         MenuBarExtra {
             MenuContent().environment(delegate.model)
@@ -64,6 +67,7 @@ struct MenuContent: View {
         Toggle("Switch by Application in Front", isOn: $model.followsApps)
         Divider()
         Button("Open X56") { openWindow(id: "main"); NSApp.activate() }.keyboardShortcut("o")
+        Button("About X56") { NSApp.activate(); About.show() }
         Button("Quit X56") { NSApp.terminate(nil) }.keyboardShortcut("q")
     }
 }

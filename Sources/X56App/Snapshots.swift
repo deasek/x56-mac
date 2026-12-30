@@ -21,6 +21,12 @@ enum Snapshots {
             defaults.set("mapping", forKey: "page")
             try? await Task.sleep(for: .seconds(1.2))
             save(NSApp.windows.first { $0.isSheet }, as: "sheet", in: folder)
+            let known = Set(NSApp.windows.map(ObjectIdentifier.init))
+            About.show()
+            let about = NSApp.windows.first { !known.contains(ObjectIdentifier($0)) && $0.isVisible }
+            if let about { (about.alphaValue, about.ignoresMouseEvents, about.level) = (0.02, true, .floating) }
+            try? await Task.sleep(for: .seconds(0.5))
+            save(about, as: "about", in: folder)
             for key in ["page", "showSheet"] { defaults.removeObject(forKey: key) }
             AppDelegate.shared?.quitNow()
         }
