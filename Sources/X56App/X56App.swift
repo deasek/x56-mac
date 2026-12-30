@@ -18,7 +18,7 @@ import X56Core
         MenuBarExtra {
             MenuContent().environment(delegate.model)
         } label: {
-            Image(systemName: delegate.model.isOn && !delegate.model.connected.isEmpty ? "gamecontroller.fill" : "gamecontroller")
+            Image(nsImage: StickShape.menuImage(filled: delegate.model.isOn && !delegate.model.connected.isEmpty))
                 .accessibilityLabel("X56")
         }
     }

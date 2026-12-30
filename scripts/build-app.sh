@@ -7,8 +7,9 @@ swift build -c "$config" --product X56App
 bin="$(swift build -c "$config" --show-bin-path)/X56App"
 app=build/X56.app
 [ "$config" = release ] || app="build/$config/X56.app"
-mkdir -p "$app/Contents/MacOS"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin" "$app/Contents/MacOS/X56"
+cp Resources/X56.icns "$app/Contents/Resources/X56.icns"
 cat > "$app/Contents/Info.plist" <<'P'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -16,6 +17,7 @@ cat > "$app/Contents/Info.plist" <<'P'
 <key>CFBundleIdentifier</key><string>pl.upcode.x56</string>
 <key>CFBundleName</key><string>X56</string>
 <key>CFBundleExecutable</key><string>X56</string>
+<key>CFBundleIconFile</key><string>X56</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>0.1</string>
 <key>CFBundleVersion</key><string>1</string>

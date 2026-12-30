@@ -6,7 +6,12 @@ enum About {
     static let authorPage = URL(string: "https://github.com/deasek")!
     static let repository = URL(string: "https://github.com/deasek/x56-mac")!
 
-    static func show() { NSApp.orderFrontStandardAboutPanel(options: [.credits: credits]) }
+    static func show() {
+        var options: [NSApplication.AboutPanelOptionKey: Any] = [.credits: credits]
+        // The system may still remember the icon of an earlier build.
+        options[.applicationIcon] = Bundle.main.url(forResource: "X56", withExtension: "icns").flatMap(NSImage.init(contentsOf:))
+        NSApp.orderFrontStandardAboutPanel(options: options)
+    }
 
     private static var credits: NSAttributedString {
         let centred = NSMutableParagraphStyle()

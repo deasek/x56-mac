@@ -1,3 +1,5 @@
+<img src="docs/icon.png" width="96" alt="Icon of X56: a flight stick">
+
 # X56 for Mac
 
 Logitech has no software for the X-56 (stick and throttle) on macOS. This small menu bar program shows what every control of the device does, turns controls into keys, mouse and wheel for any application or game, and sets the colour of the lights.
@@ -85,6 +87,8 @@ swift test
 swift run x56ctl watch 20          # print what moves for 20 seconds
 swift run x56ctl light stick 0000FF
 ```
+
+The icon is drawn by `scripts/make-icon.sh`; the outline of the stick, also used in the menu bar, is in `Sources/X56App/StickShape.swift`.
 
 Pictures of all pages without touching the screen: `scripts/build-app.sh debug`, then `open -g build/debug/X56.app --args -snapshots /tmp/pages`. The argument `-profilesFolder <path>` keeps such a run away from your own profiles.
 
